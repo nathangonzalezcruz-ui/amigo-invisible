@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo invisible en familia</title>
+<style>
+:root{--red:#b3202a;--red2:#8e1620;--green:#1f5d3a;--gold:#e8b94a;--cream:#fff8ea;--ink:#2a1a14}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:radial-gradient(circle at 20% 0,#2d7a4f 0,var(--green) 45%,#143d27 100%);min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 60px;position:relative;z-index:1}
+h1{color:var(--cream);text-align:center;font-size:30px;margin:6px 0 4px;letter-spacing:.5px}
+.sub{color:#f3e2b3;text-align:center;margin:0 0 20px;font-style:italic}
+.card{background:var(--cream);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.28);margin-bottom:16px;border:2px solid var(--gold)}
+.card h2{margin:0 0 10px;font-size:19px;color:var(--red2)}
+.row{display:flex;gap:8px}
+input{font:inherit;font-size:18px;padding:12px;border:2px solid #d9c9a0;border-radius:10px;background:#fff;color:#2a1a14;-webkit-text-fill-color:#2a1a14;caret-color:#b3202a;color-scheme:light;min-width:0;flex:1;width:100%}
+input::placeholder{color:#8a7a68;-webkit-text-fill-color:#8a7a68}
+input:focus{outline:none;border-color:var(--red)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--red);color:#fff;font-weight:bold;transition:transform .12s,background .12s}
+button:hover{background:var(--red2)}button:active{transform:scale(.97)}
+button.alt{background:#e9dcb8;color:var(--ink)}button.alt:hover{background:#dccb9c}
+.hint{font-size:14px;color:#6b5a48;margin:8px 0 0}
+.err{color:var(--red);font-weight:bold;margin:10px 0 0;min-height:1em}
+.over{position:fixed;inset:0;background:rgba(10,30,18,.88);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.over.on{display:flex}
+.modal{background:var(--cream);border-radius:20px;padding:22px;max-width:380px;width:100%;text-align:center;border:3px solid var(--gold)}
+.modal h3{margin:0 0 8px;color:var(--red2);font-size:22px}
+.modal .row{margin-top:14px}.modal .row button{flex:1}
+.mine{text-align:center}.mine h3{margin:0 0 8px;color:var(--red2);font-size:24px}
+.mine .row{margin-top:14px;justify-content:center}
+.scene{height:230px;position:relative;margin:6px auto 0;width:200px}
+.box{position:absolute;bottom:0;left:20px;width:160px;height:110px;background:var(--red);border-radius:6px 6px 10px 10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.14)}
+.box::before{content:"";position:absolute;left:68px;top:0;width:24px;height:100%;background:var(--gold)}
+.lid{position:absolute;bottom:104px;left:12px;width:176px;height:34px;background:var(--red2);border-radius:8px;transform-origin:0 100%;transition:transform .8s cubic-bezier(.3,1.4,.5,1);z-index:3}
+.lid::before{content:"";position:absolute;left:76px;top:0;width:24px;height:100%;background:var(--gold)}
+.lid::after{content:"🎀";position:absolute;left:73px;top:-26px;font-size:30px}
+.open .lid{transform:translate(-30px,-40px) rotate(-38deg)}
+.paper{position:absolute;left:26px;bottom:20px;width:148px;background:#fff;border:2px solid var(--gold);border-radius:8px;padding:12px 6px;font-size:24px;font-weight:bold;color:var(--red2);opacity:0;transform:translateY(0) scale(.8);transition:transform .9s .35s cubic-bezier(.2,1.3,.4,1),opacity .4s .35s;z-index:2;word-break:break-word}
+.open .paper{opacity:1;transform:translateY(-95px) scale(1)}
+.paper small{display:block;font-size:12px;font-weight:normal;color:#6b5a48}
+.shake .box,.shake .lid{animation:sh .5s}
+@keyframes sh{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(105vh)}}
+</style>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <h1>🎁 Amigo invisible</h1>
+  <p class="sub">Sorteo secreto de la familia</p>
+  <div class="card mine" id="reveal" hidden>
+    <h3 id="rHi"></h3>
+    <p style="margin:0">Tu amigo invisible es…</p>
+    <div class="scene" id="scene"><div class="lid"></div><div class="box"></div><div class="paper" id="paper"></div></div>
+    <div class="row"><button id="openBtn">Abrir la caja</button></div>
+    <p class="hint" id="rHint" hidden>Es un secreto 🤫 Si vuelves a abrir el enlace desde este móvil, verás lo mismo.</p>
+  </div>
+  <div class="card" id="nameCard">
+    <h2>¿Cómo te llamas?</h2>
+    <form class="row" id="f">
+      <input id="nameIn" placeholder="Tu nombre" autocomplete="off" autocapitalize="words" maxlength="30">
+      <button type="submit">Ver</button>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">Escribe tu nombre y descubre a quién le tienes que regalar. Que no te vea nadie la pantalla.</p>
+  </div>
+</div>
+
+<div class="over" id="confirm"><div class="modal">
+  <h3 id="cTitle"></h3>
+  <p style="margin:0">Solo puedes verlo una vez en este móvil: tu resultado se queda guardado y no se puede cambiar.</p>
+  <div class="row"><button class="alt" id="cNo">No, me he equivocado</button><button id="cYes">Sí, soy yo</button></div>
+</div></div>
+
+<script>
+(function(){
+var NAMES=["Nathan","Susana","Daniela","Sonia","Loli","Lucía","Greta","Ana","Antonio"];
+var SEED="8350ec2nt-familia";
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function norm(s){return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim()}
+
+(function(){var s=$("snow");for(var i=0;i<26;i++){var f=el("i",null,"❄");f.style.left=(Math.random()*100)+"%";f.style.fontSize=(8+Math.random()*14)+"px";f.style.animationDuration=(8+Math.random()*10)+"s";f.style.animationDelay=(-Math.random()*14)+"s";s.appendChild(f)}})();
+
+function rng(seed){var h=2166136261;for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
+  return function(){h|=0;h=h+0x6D2B79F5|0;var t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Un solo círculo: cada persona regala a la siguiente. Nadie se toca a sí mismo y nadie se repite.
+var MAP=(function(){var r=rng(SEED),a=NAMES.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}
+  var m={};for(var k=0;k<a.length;k++){m[a[k]]=a[(k+1)%a.length]}return m})();
+
+$("f").onsubmit=function(e){
+  e.preventDefault();
+  var q=norm($("nameIn").value);if(!q){return}
+  var ALIAS={"lola":"Loli","dani":"Daniela"};
+  var who=null;NAMES.forEach(function(n){if(norm(n)===q)who=n});
+  if(!who&&ALIAS[q])who=ALIAS[q];
+  if(!who){$("err").textContent="No encuentro ese nombre. Escríbelo como "+NAMES.slice(0,3).join(", ")+"…";return}
+  $("err").textContent="";
+  $("cTitle").textContent="¿Eres "+who+"?";$("cYes").dataset.who=who;$("confirm").classList.add("on")};
+$("cNo").onclick=function(){$("confirm").classList.remove("on");$("nameIn").value="";$("nameIn").focus()};
+$("cYes").onclick=function(){$("confirm").classList.remove("on");st={who:$("cYes").dataset.who,opened:false};save();showMine()};
+
+function fillPaper(){var pa=$("paper");pa.textContent=MAP[st.who];pa.insertBefore(el("small",null,"¡A quién le regalas!"),pa.firstChild)}
+function showMine(){
+  $("nameCard").hidden=true;$("reveal").hidden=false;
+  $("rHi").textContent="Hola, "+st.who;
+  if(st.opened){fillPaper();$("scene").className="scene open";$("openBtn").hidden=true;$("rHint").hidden=false}
+  else{$("paper").textContent="";$("scene").className="scene";$("openBtn").hidden=false;$("rHint").hidden=true}}
+$("openBtn").onclick=function(){
+  fillPaper();$("scene").className="scene shake";
+  setTimeout(function(){$("scene").className="scene open"},450);
+  $("openBtn").hidden=true;setTimeout(function(){$("rHint").hidden=false},1400);
+  st.opened=true;save()};
+
+var KEY="amigoinvisible-final-v2",st=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&MAP[o.who])st=o}}catch(e){}
+if(st)showMine();
+})();
+</script>
+</body>
+</html>
